@@ -1,0 +1,2138 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Beyza — 120 Dilde Seni Çok Seviyorum · Doğum Günün Kutlu Olsun Birtanem</title>
+  <style>
+    :root {
+      --bg: #050204;
+      --pink-1: #590d22;
+      --pink-2: #a4133c;
+      --pink-3: #ff4d6d;
+      --pink-4: #ff8fa3;
+      --pink-5: #ffe5ec;
+      --glass: rgba(18, 6, 12, 0.76);
+      --border: rgba(255, 117, 143, 0.26);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #16050c 0%, #070205 55%, #020102 100%);
+      color: var(--pink-5);
+      font-family: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Fira Code", Menlo, Consolas, "Courier New", monospace;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #stage.interactive {
+      cursor: grab;
+    }
+
+    #stage.interactive.dragging {
+      cursor: grabbing;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.12) 3px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      z-index: 2;
+    }
+
+    .top-ticker {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      max-width: calc(100vw - 24px);
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.02em;
+      color: #ffd6e0;
+      box-shadow: 0 0 24px rgba(255, 77, 109, 0.18);
+      transition: opacity 0.45s ease, transform 0.45s ease, border-color 0.45s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-ticker.finale-mode {
+      border-color: rgba(255, 179, 193, 0.55);
+      box-shadow: 0 0 30px rgba(255, 77, 109, 0.35);
+      color: #fff0f3;
+    }
+
+    .ticker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink-3);
+      box-shadow: 0 0 10px var(--pink-3);
+      flex-shrink: 0;
+      animation: pulseDot 0.83s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.45); opacity: 1; }
+    }
+
+    .ticker-lang {
+      color: var(--pink-4);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ticker-phrase {
+      color: #ffffff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Interactive 3D exploration hint & zoom pad */
+    .explore-bar {
+      position: fixed;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(20, 6, 14, 0.82);
+      border: 1px solid rgba(255, 143, 163, 0.32);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-size: 11px;
+      color: #ffd6e0;
+      white-space: nowrap;
+      max-width: calc(100vw - 20px);
+    }
+
+    .explore-bar.visible {
+      display: flex;
+    }
+
+    .explore-hint {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 143, 163, 0.35);
+      background: rgba(255, 77, 109, 0.18);
+      color: #fff0f3;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      background: rgba(255, 77, 109, 0.42);
+    }
+
+    .hud {
+      position: fixed;
+      left: 16px;
+      bottom: 24px;
+      z-index: 5;
+      font-size: 11px;
+      line-height: 1.55;
+      color: rgba(255, 179, 193, 0.62);
+      pointer-events: none;
+      text-shadow: 0 0 8px rgba(255, 77, 109, 0.25);
+    }
+
+    .hud-title {
+      color: rgba(255, 143, 163, 0.8);
+    }
+
+    .hud strong {
+      color: #ffe5ec;
+      font-weight: 600;
+    }
+
+    .hud-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .controls {
+      position: fixed;
+      right: 16px;
+      bottom: 22px;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--glass);
+      color: #ffd6e0;
+      font-family: inherit;
+      font-size: 11px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      background: rgba(164, 19, 60, 0.42);
+      border-color: rgba(255, 143, 163, 0.6);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.active {
+      background: rgba(255, 77, 109, 0.28);
+      border-color: rgba(255, 143, 163, 0.72);
+      color: #ffffff;
+    }
+
+    .timeline-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 10px;
+      z-index: 7;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .timeline-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 77, 109, 0.14);
+      position: relative;
+      transition: height 0.18s ease;
+    }
+
+    .timeline-wrap:hover .timeline-track {
+      height: 7px;
+    }
+
+    .timeline-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #a4133c 0%, #ff4d6d 60%, #ffb3c1 100%);
+      box-shadow: 0 0 12px rgba(255, 77, 109, 0.8);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(5, 2, 4, 0.82);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 82vh;
+      background: rgba(16, 5, 11, 0.96);
+      border: 1px solid rgba(255, 117, 143, 0.35);
+      border-radius: 14px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(255, 77, 109, 0.15);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 117, 143, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff0f3;
+    }
+
+    .modal-search {
+      flex: 1;
+      min-width: 160px;
+      max-width: 240px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 143, 163, 0.28);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #fff0f3;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .modal-search:focus {
+      border-color: var(--pink-3);
+    }
+
+    .modal-list {
+      padding: 12px 16px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 8px;
+    }
+
+    .lang-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 77, 109, 0.07);
+      border: 1px solid rgba(255, 117, 143, 0.14);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .lang-item-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--pink-4);
+      font-size: 10.5px;
+      margin-bottom: 2px;
+    }
+
+    .lang-item-text {
+      color: #fff0f3;
+    }
+
+    .modal-footer {
+      padding: 10px 18px;
+      border-top: 1px solid rgba(255, 117, 143, 0.18);
+      font-size: 11px;
+      color: rgba(255, 179, 193, 0.75);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .hud {
+        font-size: 9.5px;
+        left: 10px;
+        bottom: 66px;
+      }
+      .controls {
+        left: 10px;
+        right: 10px;
+        bottom: 16px;
+        justify-content: center;
+      }
+      .btn {
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+      .top-ticker {
+        top: 10px;
+        font-size: 11px;
+        padding: 6px 12px;
+      }
+      .explore-bar {
+        top: 46px;
+        font-size: 10px;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="scanlines"></div>
+
+  <div class="top-ticker" id="topTicker">
+    <span class="ticker-dot"></span>
+    <span class="ticker-lang" id="tickerLang">Türkçe</span>
+    <span class="ticker-phrase" id="tickerPhrase">Beyza, seni çok seviyorum</span>
+  </div>
+
+  <div class="explore-bar" id="exploreBar">
+    <span class="explore-hint" id="exploreHint">Sürükle: döndür · Yakınlaş: içine gir · Tıkla: dili gör</span>
+    <button class="mini-btn" id="btnZoomIn" type="button" title="İçine Yakınlaş">+</button>
+    <button class="mini-btn" id="btnZoomOut" type="button" title="Uzaklaş">−</button>
+    <button class="mini-btn" id="btnResetView" type="button" title="Açıyı Sıfırla">↺</button>
+  </div>
+
+  <div class="hud" id="hud">
+    <div class="hud-title">@beyza · rose3d.html · 2026</div>
+    <div class="hud-row">
+      <span>words <strong id="hudWords">0</strong></span>
+      <span>languages <strong id="hudLangs">0/120</strong></span>
+      <span>bpm <strong>72</strong></span>
+    </div>
+    <div class="hud-row">
+      <span>glyphs <strong id="hudGlyphs">0</strong></span>
+      <span>scene <strong id="hudScene">phrase</strong></span>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="btnPlayPause" type="button" title="Oynat / Duraklat (Boşluk)">⏸ Duraklat</button>
+    <button class="btn" id="btnReplay" type="button" title="Baştan Oynat (R)">↺ Baştan</button>
+    <button class="btn" id="btnFinale" type="button" title="Doğum Günü Mesajına Geç (F)">✦ Final</button>
+    <button class="btn" id="btn3D" type="button" title="3D 120 Dil Kalbine Geç (3)">◈ 3D Kalp</button>
+    <button class="btn" id="btnSound" type="button" title="Müzik Aç / Kapat">♪ Ses: Kapalı</button>
+    <button class="btn" id="btnList" type="button" title="120 Dili Gör">♥ 120 Dil</button>
+  </div>
+
+  <div class="timeline-wrap" id="timelineWrap" title="Zaman çizelgesinde atla">
+    <div class="timeline-track">
+      <div class="timeline-fill" id="timelineFill"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="langModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">♥ 120 Dilde "Beyza, seni çok seviyorum"</div>
+        <input class="modal-search" id="langSearch" type="text" placeholder="Dil veya kelime ara..." />
+        <button class="btn" id="btnCloseModal" type="button">✕ Kapat</button>
+      </div>
+      <div class="modal-list" id="langList"></div>
+      <div class="modal-footer">
+        <span id="langCountInfo">120 dil gösteriliyor</span>
+        <span>Final: Doğum günün kutlu olsun birtanem ♥</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =========================================================================
+      // 1. 120 DISTINCT LANGUAGES — "Beyza, seni çok seviyorum"
+      // =========================================================================
+      const LANGUAGES = [
+        ["Türkçe", "Beyza, seni çok seviyorum"],
+        ["İngilizce", "Beyza, I love you so much"],
+        ["İspanyolca", "Beyza, te amo muchísimo"],
+        ["Fransızca", "Beyza, je t'aime tellement"],
+        ["Almanca", "Beyza, ich liebe dich sehr"],
+        ["İtalyanca", "Beyza, ti amo tantissimo"],
+        ["Portekizce", "Beyza, eu te amo muito"],
+        ["Rusça", "Beyza, ya tebya ochen lyublyu"],
+        ["Japonca", "Beyza, daisuki da yo"],
+        ["Korece", "Beyza, neomu saranghae"],
+        ["Mandarin Çincesi", "Beyza, wo hen ai ni"],
+        ["Arapça", "Beyza, uhibbuki kathiran"],
+        ["Yunanca", "Beyza, s'agapo para poly"],
+        ["Felemenkçe", "Beyza, ik hou zoveel van je"],
+        ["İsveççe", "Beyza, jag älskar dig så mycket"],
+        ["Norveççe", "Beyza, jeg elsker deg så høyt"],
+        ["Danca", "Beyza, jeg elsker dig så meget"],
+        ["Fince", "Beyza, rakastan sinua niin paljon"],
+        ["Lehçe", "Beyza, bardzo cię kocham"],
+        ["Çekçe", "Beyza, moc tě miluji"],
+        ["Slovakça", "Beyza, veľmi ťa ľúbim"],
+        ["Macarca", "Beyza, nagyon szeretlek"],
+        ["Rumence", "Beyza, te iubesc enorm"],
+        ["Bulgarca", "Beyza, obicham te mnogo"],
+        ["Hırvatça", "Beyza, jako te volim"],
+        ["Sırpça", "Beyza, mnogo te volim"],
+        ["Boşnakça", "Beyza, puno te volim"],
+        ["Slovence", "Beyza, zelo te ljubim"],
+        ["Arnavutça", "Beyza, të dua shumë"],
+        ["Ukraynaca", "Beyza, ya tebe duzhe kokhayu"],
+        ["Belarusça", "Beyza, ya tsyabe vel'mi kakhayu"],
+        ["Litvanca", "Beyza, labai tave myliu"],
+        ["Letonca", "Beyza, es tevi ļoti mīlu"],
+        ["Estonca", "Beyza, ma armastan sind väga"],
+        ["İzlandaca", "Beyza, ég elska þig svo mikið"],
+        ["İrlandaca", "Beyza, tá grá mór agam duit"],
+        ["İskoç Galcesi", "Beyza, tha gaol mòr agam ort"],
+        ["Galce", "Beyza, rwy'n dy garu di gymaint"],
+        ["Katalanca", "Beyza, t'estimo moltíssim"],
+        ["Baskça", "Beyza, asko maite zaitut"],
+        ["Galiçyaca", "Beyza, quérote moitísimo"],
+        ["Maltaca", "Beyza, inħobbok ħafna"],
+        ["Lüksemburgca", "Beyza, ech hunn dech ganz gär"],
+        ["Frizce", "Beyza, ik hâld sa fan dy"],
+        ["Korsikaca", "Beyza, ti tengu tantu caru"],
+        ["Sardunyaca", "Beyza, t'amo meda"],
+        ["Oksitanca", "Beyza, t'aimi fòrça"],
+        ["Bretonca", "Beyza, da garout a ran kalz"],
+        ["Azerbaycanca", "Beyza, səni çox sevirəm"],
+        ["Kazakça", "Beyza, seni qattı jaqsı köremin"],
+        ["Özbekçe", "Beyza, seni juda yaxshi ko'raman"],
+        ["Kırgızca", "Beyza, seni abdan süyöm"],
+        ["Türkmence", "Beyza, seni gaty söýýärin"],
+        ["Tatarca", "Beyza, min sine bik yaratam"],
+        ["Uygurca", "Beyza, men seni bek söyimen"],
+        ["Başkurtça", "Beyza, min hine bik yaratam"],
+        ["Çuvaşça", "Beyza, epĕ sana pite yuratăp"],
+        ["Gürcüce", "Beyza, dzalian miyvarkhar"],
+        ["Ermenice", "Beyza, yes kez shat em sirum"],
+        ["Farsça", "Beyza, kheyli dooset daram"],
+        ["Kürtçe", "Beyza, ez gelekî ji te hez dikim"],
+        ["Peştuca", "Beyza, za ta sara dera mina kawam"],
+        ["Tacikçe", "Beyza, man turo bisyor dust medoram"],
+        ["Hintçe", "Beyza, main tumse bahut pyaar karta hoon"],
+        ["Urduca", "Beyza, mujhe tumse bohat mohabbat hai"],
+        ["Bengalce", "Beyza, ami tomake onek bhalobashi"],
+        ["Pencapça", "Beyza, main tainu bahut pyaar karda haan"],
+        ["Marathi", "Beyza, maze tujhyavar khup prem ahe"],
+        ["Guceratça", "Beyza, hu tane khub prem karu chu"],
+        ["Tamilce", "Beyza, naan unnai migavum kathalikiren"],
+        ["Telugu", "Beyza, nenu ninnu chala premistunnanu"],
+        ["Kannada", "Beyza, naanu ninnannu tumba preetisuttene"],
+        ["Malayalam", "Beyza, enikku ninne orupadu ishtamanu"],
+        ["Nepalce", "Beyza, ma timilai dherai maya garchu"],
+        ["Sinhalaca", "Beyza, mama oyata godak adarei"],
+        ["Assamca", "Beyza, moi tomak bohut bhal pau"],
+        ["Odia", "Beyza, mu tumaku bahuta bhalapae"],
+        ["Tayca", "Beyza, chan rak thoe mak"],
+        ["Vietnamca", "Beyza, anh yêu em rất nhiều"],
+        ["Endonezce", "Beyza, aku sangat mencintaimu"],
+        ["Malayca", "Beyza, saya sangat mencintaimu"],
+        ["Tagalog", "Beyza, mahal na mahal kita"],
+        ["Sebuanca", "Beyza, gihigugma tika pag-ayo"],
+        ["Cavaca", "Beyza, aku tresna banget karo kowe"],
+        ["Sundaca", "Beyza, abdi bogoh pisan ka anjeun"],
+        ["Birmanca", "Beyza, nint ko a yan chit tal"],
+        ["Kmerce", "Beyza, khnhom sralanh anak nas"],
+        ["Laoca", "Beyza, khoi hak chao lai"],
+        ["Moğolca", "Beyza, bi chamd mash ikh khairtai"],
+        ["Tibetçe", "Beyza, nga khyed rang la zhed po dga'"],
+        ["Kantonca", "Beyza, ngo hou oi nei"],
+        ["İbranice", "Beyza, ani ohev otach me'od"],
+        ["Yidişçe", "Beyza, ikh hob dikh zeyer lib"],
+        ["Amharca", "Beyza, betam ewedishalehu"],
+        ["Svahili", "Beyza, nakupenda sana"],
+        ["Afrikaans", "Beyza, ek is baie lief vir jou"],
+        ["Zuluca", "Beyza, ngiyakuthanda kakhulu"],
+        ["Xhosa", "Beyza, ndiyakuthanda kakhulu"],
+        ["Yorubaca", "Beyza, mo nifẹ rẹ gan-an"],
+        ["İgboca", "Beyza, ahụrụ m gị n'anya nke ukwuu"],
+        ["Hausaca", "Beyza, ina son ki sosai"],
+        ["Somalice", "Beyza, aad baan kuu jeclahay"],
+        ["Malgaşça", "Beyza, tena tiako ianao"],
+        ["Şonaca", "Beyza, ndinokuda zvikuru"],
+        ["Çevaca", "Beyza, ndimakukonda kwambiri"],
+        ["Kinyarwanda", "Beyza, ndagukunda cyane"],
+        ["Luganda", "Beyza, nkwagala nnyo"],
+        ["Oromoca", "Beyza, baay'een si jaalladha"],
+        ["Tigrinyaca", "Beyza, beza'i yefetweki"],
+        ["Wolofça", "Beyza, dama la nob lool"],
+        ["Maorice", "Beyza, nui rawa atu taku aroha ki a koe"],
+        ["Hawaii Dili", "Beyza, aloha nui loa wau iā 'oe"],
+        ["Samoaca", "Beyza, ou te alofa tele ia te oe"],
+        ["Tongaca", "Beyza, 'oku ou 'ofa lahi atu"],
+        ["Fijice", "Beyza, au domoni iko vakalevu"],
+        ["Haiti Kreolü", "Beyza, mwen renmen ou anpil"],
+        ["Keçuva", "Beyza, anchatam kuyayki"],
+        ["Guarani", "Beyza, rohayhueterei"],
+        ["Latince", "Beyza, te valde amo"],
+        ["Esperanto", "Beyza, mi tre amas vin"]
+      ];
+
+      // =========================================================================
+      // 2. 5x7 PIXEL BITMAP FONT (WITH TURKISH CHARACTERS + ASCII HEART EMOJI)
+      // =========================================================================
+      const FONT = {
+        "A": ["01110","10001","10001","11111","10001","10001","10001"],
+        "B": ["11110","10001","10001","11110","10001","10001","11110"],
+        "C": ["01110","10001","10000","10000","10000","10001","01110"],
+        "Ç": ["01110","10001","10000","10000","10001","01110","00100"],
+        "D": ["11110","10001","10001","10001","10001","10001","11110"],
+        "E": ["11111","10000","10000","11110","10000","10000","11111"],
+        "G": ["01110","10001","10000","10111","10001","10001","01110"],
+        "Ğ": ["01110","00000","01110","10000","10111","10001","01110"],
+        "I": ["01110","00100","00100","00100","00100","00100","01110"],
+        "İ": ["00100","00000","01110","00100","00100","00100","01110"],
+        "K": ["10001","10010","10100","11000","10100","10010","10001"],
+        "L": ["10000","10000","10000","10000","10000","10000","11111"],
+        "M": ["10001","11011","10101","10101","10001","10001","10001"],
+        "N": ["10001","11001","10101","10011","10001","10001","10001"],
+        "O": ["01110","10001","10001","10001","10001","10001","01110"],
+        "Ö": ["01010","00000","01110","10001","10001","10001","01110"],
+        "R": ["11110","10001","10001","11110","10100","10010","10001"],
+        "S": ["01111","10000","10000","01110","00001","00001","11110"],
+        "Ş": ["01111","10000","01110","00001","11110","00100","00000"],
+        "T": ["11111","00100","00100","00100","00100","00100","00100"],
+        "U": ["10001","10001","10001","10001","10001","10001","01110"],
+        "Ü": ["01010","00000","10001","10001","10001","10001","01110"],
+        "V": ["10001","10001","10001","10001","10001","01010","00100"],
+        "Y": ["10001","10001","01010","00100","00100","00100","00100"],
+        "Z": ["11111","00001","00010","00100","01000","10000","11111"],
+        "♥": [
+          "0110110",
+          "1111111",
+          "1111111",
+          "1111111",
+          "0111110",
+          "0011100",
+          "0001000"
+        ],
+        " ": ["000","000","000","000","000","000","000"]
+      };
+
+      // =========================================================================
+      // 3. COLOR PALETTES & HELPERS
+      // =========================================================================
+      const GLYPHS = " .:-=+*#%@&";
+      const SCRAMBLE_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*+";
+
+      function pinkPalette(v) {
+        const t = Math.max(0, Math.min(1, v));
+        if (t < 0.25) {
+          const u = t / 0.25;
+          return [Math.round(35 + 85 * u), Math.round(6 + 10 * u), Math.round(18 + 26 * u)];
+        } else if (t < 0.55) {
+          const u = (t - 0.25) / 0.30;
+          return [Math.round(120 + 95 * u), Math.round(16 + 38 * u), Math.round(44 + 54 * u)];
+        } else if (t < 0.82) {
+          const u = (t - 0.55) / 0.27;
+          return [Math.round(215 + 40 * u), Math.round(54 + 86 * u), Math.round(98 + 70 * u)];
+        } else {
+          const u = (t - 0.82) / 0.18;
+          return [255, Math.round(140 + 112 * u), Math.round(168 + 84 * u)];
+        }
+      }
+
+      function stemPalette(v) {
+        const t = Math.max(0, Math.min(1, v));
+        if (t < 0.35) {
+          const u = t / 0.35;
+          return [Math.round(10 + 16 * u), Math.round(38 + 52 * u), Math.round(24 + 34 * u)];
+        } else if (t < 0.72) {
+          const u = (t - 0.35) / 0.37;
+          return [Math.round(26 + 38 * u), Math.round(90 + 88 * u), Math.round(58 + 56 * u)];
+        } else {
+          const u = (t - 0.72) / 0.28;
+          return [Math.round(64 + 115 * u), Math.round(178 + 68 * u), Math.round(114 + 92 * u)];
+        }
+      }
+
+      const smooth = (x) => {
+        const c = Math.max(0, Math.min(1, x));
+        return c * c * (3 - 2 * c);
+      };
+
+      const easeOutCubic = (x) => {
+        const c = Math.max(0, Math.min(1, x));
+        return 1 - Math.pow(1 - c, 3);
+      };
+
+      function mulberry32(a) {
+        return function() {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // =========================================================================
+      // 4. DOM REFERENCES & TIMELINE CONSTANTS
+      // =========================================================================
+      const canvas = document.getElementById("stage");
+      const ctx = canvas.getContext("2d");
+
+      const hudWords = document.getElementById("hudWords");
+      const hudLangs = document.getElementById("hudLangs");
+      const hudGlyphs = document.getElementById("hudGlyphs");
+      const hudScene = document.getElementById("hudScene");
+      const topTicker = document.getElementById("topTicker");
+      const tickerLang = document.getElementById("tickerLang");
+      const tickerPhrase = document.getElementById("tickerPhrase");
+      const exploreBar = document.getElementById("exploreBar");
+      const exploreHint = document.getElementById("exploreHint");
+      const timelineFill = document.getElementById("timelineFill");
+      const timelineWrap = document.getElementById("timelineWrap");
+
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnReplay = document.getElementById("btnReplay");
+      const btnFinale = document.getElementById("btnFinale");
+      const btn3D = document.getElementById("btn3D");
+      const btnSound = document.getElementById("btnSound");
+      const btnList = document.getElementById("btnList");
+      const btnZoomIn = document.getElementById("btnZoomIn");
+      const btnZoomOut = document.getElementById("btnZoomOut");
+      const btnResetView = document.getElementById("btnResetView");
+
+      const langModal = document.getElementById("langModal");
+      const btnCloseModal = document.getElementById("btnCloseModal");
+      const langSearch = document.getElementById("langSearch");
+      const langList = document.getElementById("langList");
+      const langCountInfo = document.getElementById("langCountInfo");
+
+      // Scene durations (seconds)
+      const T_PHRASE = 4.0;      // 0.0 -> 4.0: "BEYZA / SENİ ÇOK / SEVİYORUM" decodes
+      const T_FORM = 3.2;        // 4.0 -> 7.2: swirls into ASCII Rose
+      const T_LOVE = 20.8;       // 7.2 -> 28.0: 120 languages fill & cycle across the rose
+      const T_TRANSFORM = 3.6;   // 28.0 -> 31.6: clean morph into ONE birthday message
+      const T_BDAY_HOLD = 4.4;   // 31.6 -> 36.0: hold "DOĞUM GÜNÜN / KUTLU OLSUN / BİRTANEM ♥"
+      const T_3D_START = T_PHRASE + T_FORM + T_LOVE + T_TRANSFORM + T_BDAY_HOLD; // 36.0s
+      const T_3D_GATHER = 2.2;   // 36.0 -> 38.2: 120 phrases fly in & form the 3D Heart
+      const T_3D_SPIN = 7.0;     // 38.2 -> 45.2: 1 full 360-degree turn, then stops!
+      const TOTAL_TIMELINE = T_3D_START + T_3D_GATHER + T_3D_SPIN; // 45.2s
+
+      let W = 0, H = 0, DPR = 1;
+      let COLS = 96, ROWS = 48;
+      let CELL_W = 10, CELL_H = 16;
+      let OFFSET_X = 0, OFFSET_Y = 0;
+
+      let roseField = [];
+      let rosePart = [];
+      let roseDist = [];
+      let roseRowBounds = [];
+      let introCells = [];
+      let finaleCells = [];
+      let formParticles = [];
+      let bgRain = [];
+      let roseSlots = [];
+      let sparkles = [];
+
+      // 3D Volumetric 120-Language Heart state
+      let heart3DItems = [];
+      let heart3DShell = [];     // 120 items, one per language!
+      let heart3DSparkles = [];  // 95 3D twinkling star-glitters
+      let projectedHits = [];    // hitboxes for tapping/clicking any phrase in 3D
+
+      let camYaw = 0;
+      let camPitch = 0;
+      let camZ = 3.05;           // default distance; zoom down to 0.45 to go INSIDE the heart!
+      let velYaw = 0;
+      let velPitch = 0;
+      let userTookControl = false;
+      let selectedLangIdx = -1;
+      let hoveredLangIdx = -1;
+
+      // =========================================================================
+      // 5. BUILD ASCII ROSE & 3D 120-LANGUAGE HEART GEOMETRY
+      // =========================================================================
+      function buildBitmapCells(lines, scaleX, scaleY, rowShift) {
+        const rng = mulberry32(4219);
+        const cells = [];
+        const lineHeight = 7 * scaleY;
+        const lineGap = Math.max(1, Math.round(scaleY * 1.4));
+        const totalH = lines.length * lineHeight + (lines.length - 1) * lineGap;
+        const startRow = Math.floor((ROWS - totalH) / 2) + (rowShift || 0);
+
+        lines.forEach((line, li) => {
+          const chars = Array.from(line);
+          let totalW = 0;
+          chars.forEach((ch, ci) => {
+            const g = FONT[ch] || FONT[" "];
+            totalW += g[0].length * scaleX + (ci < chars.length - 1 ? scaleX : 0);
+          });
+          let curCol = Math.floor((COLS - totalW) / 2);
+          const baseRow = startRow + li * (lineHeight + lineGap);
+
+          chars.forEach((ch) => {
+            const g = FONT[ch] || FONT[" "];
+            const gw = g[0].length;
+            const isEmoji = ch === "♥";
+            for (let gy = 0; gy < 7; gy++) {
+              for (let gx = 0; gx < gw; gx++) {
+                if (g[gy][gx] === "1") {
+                  for (let sy = 0; sy < scaleY; sy++) {
+                    for (let sx = 0; sx < scaleX; sx++) {
+                      const r = baseRow + gy * scaleY + sy;
+                      const c = curCol + gx * scaleX + sx;
+                      if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
+                        cells.push({ r, c, rand: rng(), isEmoji });
+                      }
+                    }
+                  }
+                }
+              }
+            }
+            curCol += (gw + 1) * scaleX;
+          });
+        });
+        return cells;
+      }
+
+      function evalLeaf(nx, ny, x0, y0, angle, len, width) {
+        const dx = nx - x0;
+        const dy = ny - y0;
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        const u = dx * cosA + dy * sinA;
+        const v = -dx * sinA + dy * cosA;
+        if (u < 0 || u > len) return 0;
+        const t = u / len;
+        const halfW = width * Math.sin(Math.PI * t) * Math.pow(1 - t * 0.65, 0.35);
+        if (Math.abs(v) > halfW) return 0;
+        const vein = Math.exp(-Math.pow(v / 0.028, 2));
+        const edge = Math.exp(-Math.pow((halfW - Math.abs(v)) / 0.035, 2));
+        return Math.min(1, 0.36 + 0.34 * vein + 0.28 * edge);
+      }
+
+      function buildHeart3D() {
+        const rng = mulberry32(314159);
+
+        // Exact parametric 3D heart outline (unmistakable lobes, top cleft & pointed tip)
+        const outline = [];
+        const N_OUT = 320;
+        for (let i = 0; i < N_OUT; i++) {
+          const th = (i / N_OUT) * Math.PI * 2;
+          const hx = (16 * Math.pow(Math.sin(th), 3)) / 16;
+          const hy = (13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th)) / 16 + 0.14;
+          outline.push([hx, hy]);
+        }
+
+        function isInsideHeart(x, y) {
+          let inside = false;
+          for (let i = 0, j = N_OUT - 1; i < N_OUT; j = i++) {
+            const xi = outline[i][0], yi = outline[i][1];
+            const xj = outline[j][0], yj = outline[j][1];
+            const intersect = ((yi > y) !== (yj > y)) && (x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi);
+            if (intersect) inside = !inside;
+          }
+          return inside;
+        }
+
+        function edgeDist(x, y) {
+          let minD2 = 1e9;
+          for (let i = 0; i < N_OUT; i += 2) {
+            const dx = x - outline[i][0];
+            const dy = y - outline[i][1];
+            const d2 = dx * dx + dy * dy;
+            if (d2 < minD2) minD2 = d2;
+          }
+          return Math.sqrt(minD2);
+        }
+
+        // 1) Crisp 3D Volumetric Heart Shell (rim + front/back surface beads)
+        // Ensures the 3D heart shape NEVER distorts at any rotation angle!
+        heart3DShell = [];
+        // Dense glowing heart outline rim
+        for (let i = 0; i < N_OUT; i += 2) {
+          const o = outline[i];
+          const ang = rng() * Math.PI * 2;
+          const sc = 2.0 + rng() * 1.8;
+          heart3DShell.push({
+            x: o[0],
+            y: o[1],
+            z: 0,
+            isRim: true,
+            sx: Math.cos(ang) * sc,
+            sy: (rng() - 0.5) * 2.4,
+            sz: Math.sin(ang) * sc,
+            delay: rng() * 0.35
+          });
+        }
+        // Front & back volumetric heart cushion surface points
+        const sRows = 22;
+        for (let r = 0; r < sRows; r++) {
+          const y = 0.84 - (r / (sRows - 1)) * 1.72;
+          for (let x = -0.96; x <= 0.96; x += 0.085) {
+            if (!isInsideHeart(x, y)) continue;
+            const d = edgeDist(x, y);
+            const z = 0.40 * Math.sqrt(Math.max(0, Math.min(1, d / 0.50)));
+            const ang1 = rng() * Math.PI * 2;
+            const sc1 = 1.9 + rng() * 2.0;
+            heart3DShell.push({
+              x, y, z, isRim: false,
+              sx: Math.cos(ang1) * sc1, sy: (rng() - 0.5) * 2.4, sz: Math.sin(ang1) * sc1,
+              delay: rng() * 0.4
+            });
+            if (z > 0.06) {
+              const ang2 = rng() * Math.PI * 2;
+              const sc2 = 1.9 + rng() * 2.0;
+              heart3DShell.push({
+                x, y, z: -z, isRim: false,
+                sx: Math.cos(ang2) * sc2, sy: (rng() - 0.5) * 2.4, sz: Math.sin(ang2) * sc2,
+                delay: rng() * 0.4
+              });
+            }
+          }
+        }
+
+        // 2) All 120 INTACT, UNBROKEN billboard phrases strictly inset inside the 3D heart
+        // Generate stratified inset positions (safe margin from heart edge so words stay inside the heart silhouette!)
+        const anchors = [];
+        const pRows = 16;
+        for (let r = 0; r < pRows; r++) {
+          const y = 0.72 - (r / (pRows - 1)) * 1.46;
+          // Scan left-to-right to find valid inset interior span(s) on this row
+          for (let x = -0.78; x <= 0.78; x += 0.17) {
+            const jx = x + (r % 2 === 0 ? 0.04 : -0.04);
+            if (!isInsideHeart(jx, y)) continue;
+            const d = edgeDist(jx, y);
+            if (d < 0.085) continue; // keep phrases cleanly tucked inside the heart!
+            const z = 0.39 * Math.sqrt(Math.max(0, Math.min(1, d / 0.50)));
+            anchors.push({ x: jx, y, z, d });
+          }
+        }
+
+        // Deterministic shuffle so all 120 languages spread evenly across front & back of the 3D heart
+        for (let i = anchors.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = anchors[i];
+          anchors[i] = anchors[j];
+          anchors[j] = tmp;
+        }
+
+        heart3DItems = [];
+        for (let i = 0; i < LANGUAGES.length; i++) {
+          const pt = anchors[i % anchors.length];
+          const side = i % 2 === 0 ? 1 : -1;
+          const layer = 0.78 + 0.22 * rng();
+          const z = side * Math.max(0.08, pt.z * layer);
+          const ang = rng() * Math.PI * 2;
+          const scatterR = 2.0 + rng() * 2.2;
+          heart3DItems.push({
+            idx: i,
+            lang: LANGUAGES[i][0],
+            phrase: LANGUAGES[i][1],
+            x: pt.x,
+            y: pt.y,
+            z,
+            sx: Math.cos(ang) * scatterR,
+            sy: (rng() - 0.5) * 2.6,
+            sz: Math.sin(ang) * scatterR,
+            delay: rng() * 0.40
+          });
+        }
+
+        // 3) Twinkling 4-point star glitters strictly on the 3D heart rim & surface
+        heart3DSparkles = [];
+        for (let i = 0; i < 75; i++) {
+          if (i < 35) {
+            const oPt = outline[Math.floor((i / 35) * N_OUT)];
+            heart3DSparkles.push({
+              x: oPt[0] * 1.01,
+              y: oPt[1] * 1.01,
+              z: (rng() - 0.5) * 0.06,
+              rate: 2.0 + rng() * 3.0,
+              phase: rng() * Math.PI * 2,
+              size: 3.4 + rng() * 5.2
+            });
+          } else {
+            const sp = heart3DShell[Math.floor(rng() * heart3DShell.length)];
+            heart3DSparkles.push({
+              x: sp.x,
+              y: sp.y,
+              z: sp.z * 1.04,
+              rate: 1.8 + rng() * 3.2,
+              phase: rng() * Math.PI * 2,
+              size: 3.0 + rng() * 5.4
+            });
+          }
+        }
+      }
+
+      function rebuildGrid() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(300, window.innerWidth || document.documentElement.clientWidth || 360);
+        H = Math.max(300, window.innerHeight || document.documentElement.clientHeight || 640);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+        const isMobile = W < 640;
+        COLS = isMobile ? 64 : 96;
+        ROWS = isMobile ? 44 : 48;
+
+        const padX = isMobile ? 12 : 36;
+        const padTop = 54;
+        const padBottom = isMobile ? 105 : 74;
+        const availW = Math.max(240, W - padX * 2);
+        const availH = Math.max(220, H - padTop - padBottom);
+
+        const maxCellW = availW / COLS;
+        const maxCellH = availH / ROWS;
+        if (maxCellW / maxCellH > 0.62) {
+          CELL_H = maxCellH;
+          CELL_W = CELL_H * 0.62;
+        } else {
+          CELL_W = maxCellW;
+          CELL_H = CELL_W / 0.62;
+        }
+
+        OFFSET_X = Math.floor((W - COLS * CELL_W) / 2);
+        OFFSET_Y = Math.floor(padTop + (availH - ROWS * CELL_H) / 2);
+
+        // Build Procedural ASCII Rose
+        roseField = new Float32Array(ROWS * COLS);
+        rosePart = new Uint8Array(ROWS * COLS);
+        roseDist = new Float32Array(ROWS * COLS);
+        roseRowBounds = new Array(ROWS);
+        const roseCells = [];
+
+        const bloomCX = 0.0;
+        const bloomCY = 0.34;
+
+        for (let r = 0; r < ROWS; r++) {
+          let left = COLS, right = -1;
+          for (let c = 0; c < COLS; c++) {
+            const nx = ((c + 0.5) / COLS - 0.5) * 2.55;
+            const ny = (0.50 - (r + 0.5) / ROWS) * 2.35;
+            const idx = r * COLS + c;
+
+            const dx = nx - bloomCX;
+            const dy = ny - bloomCY;
+            const rad = Math.hypot(dx * 0.90, dy * 1.04);
+            const th = Math.atan2(dy, dx);
+            const rOuter = (0.67 + 0.068 * Math.cos(5 * th - 0.45) + 0.046 * Math.sin(3 * th + 0.35) + 0.022 * Math.cos(7 * th)) * (1.0 + 0.075 * Math.sin(th));
+
+            let val = 0;
+            let part = 0;
+
+            if (rad <= rOuter) {
+              const spiral = 0.5 + 0.5 * Math.sin(rad * 18.0 - th * 2.0 + 0.75 * Math.sin(3 * th));
+              const petalRidge = Math.pow(spiral, 1.35);
+              const budCore = Math.exp(-Math.pow(rad / 0.22, 2));
+              const outerRim = Math.exp(-Math.pow((rOuter - rad) / 0.085, 2));
+              val = Math.min(1, 0.24 + 0.46 * petalRidge + 0.25 * outerRim + 0.26 * budCore);
+              part = 1;
+            }
+
+            if (part === 0 && ny <= -0.18 && ny >= -0.44) {
+              const sepalW = Math.max(0, 0.34 - Math.abs(ny + 0.27) * 1.85);
+              if (Math.abs(nx) <= sepalW) {
+                val = 0.65 + 0.25 * (1 - Math.abs(nx) / (sepalW + 0.01));
+                part = 2;
+              }
+            }
+
+            if (part === 0 && ny <= -0.28 && ny >= -1.10) {
+              const stemX = 0.075 * Math.sin((ny + 0.30) * 3.4);
+              const distStem = Math.abs(nx - stemX);
+              const stemHalfW = 0.052;
+              if (distStem <= stemHalfW) {
+                val = 0.45 + 0.48 * (1 - distStem / stemHalfW);
+                part = 2;
+              } else {
+                const t1y = Math.abs(ny + 0.50);
+                if (t1y < 0.055 && nx > stemX && nx < stemX + 0.14 * (1 - t1y / 0.055)) {
+                  val = 0.72;
+                  part = 2;
+                }
+                const t2y = Math.abs(ny + 0.90);
+                if (t2y < 0.055 && nx < stemX && nx > stemX - 0.14 * (1 - t2y / 0.055)) {
+                  val = 0.72;
+                  part = 2;
+                }
+              }
+            }
+
+            if (part === 0) {
+              const sRightX = 0.075 * Math.sin((-0.62 + 0.30) * 3.4);
+              const lRight = evalLeaf(nx, ny, sRightX + 0.02, -0.62, 0.42, 0.58, 0.20);
+              const sLeftX = 0.075 * Math.sin((-0.78 + 0.30) * 3.4);
+              const lLeft = evalLeaf(nx, ny, sLeftX - 0.02, -0.78, Math.PI - 0.42, 0.56, 0.19);
+              const leafV = Math.max(lRight, lLeft);
+              if (leafV > 0) {
+                val = leafV;
+                part = 2;
+              }
+            }
+
+            roseField[idx] = val;
+            rosePart[idx] = part;
+            roseDist[idx] = Math.hypot(dx * 0.9, dy * 0.9);
+
+            if (val > 0) {
+              roseCells.push({ r, c, val, part });
+              if (part === 1) {
+                if (c < left) left = c;
+                if (c > right) right = c;
+              }
+            }
+          }
+          roseRowBounds[r] = right >= left ? { left, right, width: right - left + 1 } : null;
+        }
+
+        introCells = buildBitmapCells(["BEYZA", "SENİ ÇOK", "SEVİYORUM"], 1, 1, 0);
+        finaleCells = buildBitmapCells(["DOĞUM GÜNÜN", "KUTLU OLSUN", "BİRTANEM ♥"], 1, 1, -2);
+
+        const rng = mulberry32(202605);
+        formParticles = [];
+        const totalP = Math.max(introCells.length, Math.min(roseCells.length, 920));
+        for (let i = 0; i < totalP; i++) {
+          const src = introCells[i % introCells.length];
+          const dst = roseCells[Math.floor((i / totalP) * roseCells.length)];
+          formParticles.push({
+            sr: src.r,
+            sc: src.c,
+            dr: dst.r,
+            dc: dst.c,
+            part: dst.part,
+            delay: rng() * 0.38,
+            swirl: (rng() < 0.5 ? -1 : 1) * (5 + rng() * 14),
+            extra: 0.7 + rng() * 0.5
+          });
+        }
+
+        roseSlots = [];
+        const rngSlot = mulberry32(9911);
+        for (let r = 3; r < ROWS - 10; r += 2) {
+          const b = roseRowBounds[r];
+          if (!b || b.width < 18) continue;
+          if (b.width >= 52 && !isMobile) {
+            const mid = Math.floor((b.left + b.right) / 2);
+            roseSlots.push({ r, left: b.left + 1, right: mid - 2, phase: rngSlot() });
+            roseSlots.push({ r, left: mid + 2, right: b.right - 1, phase: rngSlot() });
+          } else {
+            roseSlots.push({ r, left: b.left + 1, right: b.right - 1, phase: rngSlot() });
+          }
+        }
+
+        bgRain = [];
+        const rainRng = mulberry32(777);
+        const colCount = Math.floor(W / 18);
+        for (let i = 0; i < colCount; i++) {
+          bgRain.push({
+            x: (i + 0.5) * (W / colCount),
+            y: rainRng() * H,
+            speed: 18 + rainRng() * 36,
+            len: 5 + Math.floor(rainRng() * 10),
+            seed: Math.floor(rainRng() * 1000)
+          });
+        }
+
+        sparkles = [];
+        const spRng = mulberry32(12345);
+        for (let i = 0; i < 36; i++) {
+          sparkles.push({
+            x: spRng() * W,
+            y: spRng() * H,
+            vy: 14 + spRng() * 24,
+            vx: (spRng() - 0.5) * 14,
+            char: spRng() < 0.45 ? "♥" : (spRng() < 0.75 ? "✦" : "·"),
+            size: 10 + spRng() * 9,
+            phase: spRng() * Math.PI * 2
+          });
+        }
+      }
+
+      // =========================================================================
+      // 6. OPTIONAL GENTLE WEB AUDIO AMBIENT CHORDS
+      // =========================================================================
+      let audioCtx = null;
+      let soundOn = false;
+      let chordTimer = null;
+      let chordStep = 0;
+      const CHORDS = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 392.00]
+      ];
+
+      function playChord() {
+        if (!soundOn || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freqs = CHORDS[chordStep % CHORDS.length];
+        chordStep++;
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = idx === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.022 / (idx * 0.3 + 1), now + 0.6);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + 3.5);
+        });
+      }
+
+      function toggleSound() {
+        soundOn = !soundOn;
+        if (soundOn) {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          playChord();
+          if (chordTimer) clearInterval(chordTimer);
+          chordTimer = setInterval(playChord, 3200);
+          btnSound.textContent = "♪ Ses: Açık";
+          btnSound.classList.add("active");
+        } else {
+          if (chordTimer) {
+            clearInterval(chordTimer);
+            chordTimer = null;
+          }
+          btnSound.textContent = "♪ Ses: Kapalı";
+          btnSound.classList.remove("active");
+        }
+      }
+
+      // =========================================================================
+      // 7. 3D HEART RENDERER (VIDEO 2 STYLE: 1 TURN -> FREE INTERACTIVE EXPLORE)
+      // =========================================================================
+      function drawStar4(x, y, radius, alpha) {
+        if (alpha <= 0.03 || radius <= 0.5) return;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.fillStyle = `rgba(255, 240, 248, ${alpha.toFixed(3)})`;
+        ctx.shadowColor = "rgba(255, 117, 143, 0.95)";
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        const inner = radius * 0.22;
+        for (let i = 0; i < 8; i++) {
+          const r = i % 2 === 0 ? radius : inner;
+          const a = (i * Math.PI) / 4;
+          const px = Math.cos(a) * r;
+          const py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function rotate3D(x, y, z, yaw, pitch) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const rx = x * cy + z * sy;
+        const rz1 = -x * sy + z * cy;
+        const cp = Math.cos(pitch), sp = Math.sin(pitch);
+        const ry = y * cp - rz1 * sp;
+        const rz = y * sp + rz1 * cp;
+        return [rx, ry, rz];
+      }
+
+      function render3DHeart(t, dt, local3DT, beat) {
+        const gatherU = Math.min(1, local3DT / T_3D_GATHER);
+        const spinT = Math.max(0, local3DT - T_3D_GATHER);
+        const spinU = Math.min(1, spinT / T_3D_SPIN);
+        const spinDone = spinU >= 1;
+
+        // Auto-rotate exactly 1 full 360-degree turn, then stop cleanly facing forward
+        if (!userTookControl) {
+          if (gatherU < 1) {
+            camYaw = 0;
+            camPitch = 0;
+          } else if (!spinDone) {
+            camYaw = smooth(spinU) * Math.PI * 2;
+            camPitch = Math.sin(spinU * Math.PI) * 0.08;
+          } else {
+            camYaw = 0;
+            camPitch = 0;
+          }
+        } else {
+          camYaw += velYaw * dt;
+          camPitch = Math.max(-1.25, Math.min(1.25, camPitch + velPitch * dt));
+          velYaw *= Math.pow(0.05, dt);
+          velPitch *= Math.pow(0.05, dt);
+        }
+
+        canvas.classList.add("interactive");
+        if (spinDone || userTookControl) {
+          exploreBar.classList.add("visible");
+        } else {
+          exploreBar.classList.remove("visible");
+        }
+
+        const cx = W * 0.5;
+        const cy = H * 0.51;
+        const baseScale = Math.min(W, H) * 0.44;
+        const focal = 2.75;
+
+        // Soft glowing pink radial aura behind the 3D heart
+        const aura = ctx.createRadialGradient(cx, cy, 10, cx, cy, baseScale * 1.40);
+        aura.addColorStop(0, `rgba(195, 32, 86, ${(0.24 + 0.08 * beat).toFixed(3)})`);
+        aura.addColorStop(0.55, "rgba(89, 13, 34, 0.09)");
+        aura.addColorStop(1, "rgba(5, 2, 4, 0)");
+        ctx.fillStyle = aura;
+        ctx.fillRect(0, 0, W, H);
+
+        const drawList = [];
+        projectedHits = [];
+
+        // Project 3D Heart Shell beads (keeps crisp 3D heart silhouette from every angle!)
+        for (let i = 0; i < heart3DShell.length; i++) {
+          const b = heart3DShell[i];
+          const p = gatherU >= 1 ? 1 : easeOutCubic((gatherU - b.delay * 0.65) / (1 - b.delay * 0.65));
+          const px = p >= 1 ? b.x : b.sx + (b.x - b.sx) * p;
+          const py = p >= 1 ? b.y : b.sy + (b.y - b.sy) * p;
+          const pz = p >= 1 ? b.z : b.sz + (b.z - b.sz) * p;
+          const [rx, ry, rz] = rotate3D(px, py, pz, camYaw, camPitch);
+          const dist = camZ - rz;
+          if (dist < 0.14) continue;
+          const persp = focal / dist;
+          const sx = cx + rx * baseScale * persp * 0.56;
+          const sy = cy - ry * baseScale * persp * 0.56;
+          if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) continue;
+          drawList.push({ type: "bead", isRim: b.isRim, sx, sy, rz, persp, gatherP: p });
+        }
+
+        // Project all 120 intact, unbroken billboard phrases (always facing viewer!)
+        for (let i = 0; i < heart3DItems.length; i++) {
+          const item = heart3DItems[i];
+          const p = gatherU >= 1 ? 1 : easeOutCubic((gatherU - item.delay * 0.65) / (1 - item.delay * 0.65));
+          const px = p >= 1 ? item.x : item.sx + (item.x - item.sx) * p;
+          const py = p >= 1 ? item.y : item.sy + (item.y - item.sy) * p;
+          const pz = p >= 1 ? item.z : item.sz + (item.z - item.sz) * p;
+          const [rx, ry, rz] = rotate3D(px, py, pz, camYaw, camPitch);
+          const dist = camZ - rz;
+          if (dist < 0.18) continue;
+          const persp = focal / dist;
+          const sx = cx + rx * baseScale * persp * 0.56;
+          const sy = cy - ry * baseScale * persp * 0.56;
+          if (sx < -220 || sx > W + 220 || sy < -50 || sy > H + 50) continue;
+          drawList.push({ type: "phrase", item, sx, sy, rz, persp, gatherP: p });
+        }
+
+        // Project twinkling 4-point star sparkles
+        if (gatherU > 0.55) {
+          const spAlphaMaster = smooth((gatherU - 0.55) / 0.45);
+          for (let i = 0; i < heart3DSparkles.length; i++) {
+            const sp = heart3DSparkles[i];
+            const [rx, ry, rz] = rotate3D(sp.x, sp.y, sp.z, camYaw, camPitch);
+            const dist = camZ - rz;
+            if (dist < 0.16) continue;
+            const persp = focal / dist;
+            const sx = cx + rx * baseScale * persp * 0.56;
+            const sy = cy - ry * baseScale * persp * 0.56;
+            if (sx < -30 || sx > W + 30 || sy < -30 || sy > H + 30) continue;
+            const twinkle = Math.pow(0.5 + 0.5 * Math.sin(t * sp.rate + sp.phase), 4);
+            drawList.push({
+              type: "sparkle",
+              sx, sy, rz, persp,
+              size: sp.size * Math.min(2.0, persp * 0.85),
+              alpha: twinkle * spAlphaMaster
+            });
+          }
+        }
+
+        // Painter's depth sort back-to-front
+        drawList.sort((a, b) => a.rz - b.rz);
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const baseFontPx = W < 640 ? 7.6 : 9.4;
+        let renderedCount = 0;
+
+        for (let i = 0; i < drawList.length; i++) {
+          const d = drawList[i];
+
+          if (d.type === "bead") {
+            const depthNorm = Math.max(0, Math.min(1, (d.rz + 0.55) / 1.05));
+            const rPx = Math.max(0.9, (d.isRim ? 2.1 : 1.45) * d.persp * 0.85);
+            const lum = d.isRim ? (0.68 + 0.28 * depthNorm + 0.08 * beat) : (0.30 + 0.48 * depthNorm);
+            const alpha = (d.isRim ? (0.42 + 0.48 * depthNorm) : (0.14 + 0.34 * depthNorm)) * d.gatherP;
+            const [cr, cg, cb] = pinkPalette(Math.min(1, lum));
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(d.sx, d.sy, rPx, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
+
+          if (d.type === "sparkle") {
+            drawStar4(d.sx, d.sy, d.size, d.alpha * 0.95);
+            continue;
+          }
+
+          // Intact, unbroken, always-facing-viewer phrase!
+          const isSelected = d.item.idx === selectedLangIdx;
+          const isHovered = d.item.idx === hoveredLangIdx;
+          const depthNorm = Math.max(0, Math.min(1, (d.rz + 0.45) / 0.92));
+          const zoomScale = Math.min(2.45, d.persp * 0.92);
+          const fSize = Math.max(6.8, Math.min(24, baseFontPx * zoomScale));
+
+          if (isSelected || isHovered) {
+            ctx.font = `700 ${Math.min(26, fSize * 1.18).toFixed(1)}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
+            ctx.shadowColor = "rgba(255, 77, 109, 1)";
+            ctx.shadowBlur = 16;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(d.item.phrase, d.sx, d.sy);
+            ctx.font = `700 ${Math.max(9, fSize * 0.78).toFixed(1)}px ui-monospace, monospace`;
+            ctx.fillStyle = "#ff8fa3";
+            ctx.fillText(`#${d.item.idx + 1} · ${d.item.lang}`, d.sx, d.sy - fSize * 1.05);
+            ctx.shadowBlur = 0;
+          } else {
+            // Front phrases glow bright & crisp; back phrases dim softly so they never muddy the front text
+            const isFront = d.rz >= -0.02;
+            const alpha = (isFront ? (0.48 + 0.50 * depthNorm) : (0.10 + 0.22 * depthNorm)) * d.gatherP;
+            const lum = isFront ? Math.min(0.98, 0.56 + 0.40 * depthNorm + 0.06 * beat) : (0.24 + 0.24 * depthNorm);
+            const [cr, cg, cb] = pinkPalette(lum);
+            ctx.font = `600 ${fSize.toFixed(1)}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
+            ctx.fillStyle = `rgba(${cr},${cg},${cb},${alpha.toFixed(2)})`;
+            ctx.fillText(d.item.phrase, d.sx, d.sy);
+          }
+
+          if (d.gatherP > 0.9 && d.rz >= -0.08) {
+            const halfW = Math.min(155, d.item.phrase.length * fSize * 0.30);
+            const halfH = Math.max(7, fSize * 0.62);
+            projectedHits.push({
+              idx: d.item.idx,
+              x1: d.sx - halfW,
+              x2: d.sx + halfW,
+              y1: d.sy - halfH,
+              y2: d.sy + halfH,
+              rz: d.rz
+            });
+          }
+          renderedCount++;
+        }
+        ctx.restore();
+
+        topTicker.classList.add("finale-mode");
+        if (selectedLangIdx >= 0) {
+          const sel = LANGUAGES[selectedLangIdx];
+          tickerLang.textContent = `#${selectedLangIdx + 1}/120 · ${sel[0]}`;
+          tickerPhrase.textContent = sel[1];
+        } else if (hoveredLangIdx >= 0) {
+          const hov = LANGUAGES[hoveredLangIdx];
+          tickerLang.textContent = `#${hoveredLangIdx + 1}/120 · ${hov[0]}`;
+          tickerPhrase.textContent = hov[1];
+        } else if (!spinDone && !userTookControl) {
+          tickerLang.textContent = "♥ 3D 120 Dil Kalbi";
+          tickerPhrase.textContent = gatherU < 1 ? "120 dil kalp şeklinde birleşiyor..." : "Bir tur dönüyor, sonra elinle gezebilirsin...";
+        } else {
+          tickerLang.textContent = "♥ 3D Kalp · Keşfet";
+          tickerPhrase.textContent = "Sürükle, yakınlaş ve bir cümleye dokun ♥";
+        }
+
+        return {
+          renderedCount,
+          sceneName: !spinDone && !userTookControl ? "3d-heart (1 tur)" : "3d-heart (keşfet)"
+        };
+      }
+
+      // =========================================================================
+      // 8. MAIN ANIMATION LOOP
+      // =========================================================================
+      let elapsed = 0;
+      let playing = true;
+      let lastTs = 0;
+      let rafId = null;
+
+      function getHeartbeat(t) {
+        const phase = (t * 1.2) % 1;
+        const p1 = Math.exp(-Math.pow((phase - 0.14) / 0.075, 2));
+        const p2 = 0.55 * Math.exp(-Math.pow((phase - 0.30) / 0.085, 2));
+        return Math.min(1, p1 + p2);
+      }
+
+      function drawBackgroundRain(dt, t, maxAlpha) {
+        ctx.save();
+        ctx.font = "12px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < bgRain.length; i++) {
+          const col = bgRain[i];
+          col.y = (col.y + col.speed * dt) % (H + 140);
+          for (let k = 0; k < col.len; k++) {
+            const py = col.y - k * 16;
+            if (py < -20 || py > H + 20) continue;
+            const alpha = (1 - k / col.len) * (maxAlpha || 0.14);
+            const chIdx = (col.seed + k * 7 + Math.floor(t * 4)) % GLYPHS.length;
+            ctx.fillStyle = `rgba(255, 77, 109, ${alpha.toFixed(3)})`;
+            ctx.fillText(GLYPHS[chIdx], col.x, py);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawCell(r, c, ch, lum, tintWhite, isStem) {
+        if (lum <= 0.02) return;
+        const v = Math.min(1, lum + (tintWhite || 0));
+        const [cr, cg, cb] = isStem ? stemPalette(v) : pinkPalette(v);
+        const x = OFFSET_X + (c + 0.5) * CELL_W;
+        const y = OFFSET_Y + (r + 0.5) * CELL_H;
+        ctx.fillStyle = `rgb(${cr},${cg},${cb})`;
+        ctx.fillText(ch, x, y);
+      }
+
+      function render(t, dt) {
+        // Recover cleanly if mobile Chrome resized viewport after startup
+        const curW = window.innerWidth || document.documentElement.clientWidth || W;
+        const curH = window.innerHeight || document.documentElement.clientHeight || H;
+        if (Math.abs(curW - W) > 4 || Math.abs(curH - H) > 4) {
+          rebuildGrid();
+        }
+
+        ctx.fillStyle = "#050204";
+        ctx.fillRect(0, 0, W, H);
+
+        drawBackgroundRain(dt, t, t >= T_3D_START ? 0.06 : 0.14);
+
+        const beat = getHeartbeat(t);
+        let activeGlyphs = 0;
+        let sceneName = "phrase";
+        let wordsShown = 0;
+        let langsShown = 0;
+
+        // Hide 3D explore UI when not in 3D scene
+        if (t < T_3D_START) {
+          canvas.classList.remove("interactive", "dragging");
+          exploreBar.classList.remove("visible");
+        }
+
+        // ---------------------------------------------------------------------
+        // SCENE 5: 3D INTERACTIVE 120-LANGUAGE HEART
+        // ---------------------------------------------------------------------
+        if (t >= T_3D_START) {
+          const res = render3DHeart(t, dt, t - T_3D_START, beat);
+          activeGlyphs = res.renderedCount;
+          sceneName = res.sceneName;
+          langsShown = 120;
+          wordsShown = 480;
+        } else {
+          const fontSize = Math.max(8, Math.floor(CELL_H * 0.92));
+          ctx.font = `600 ${fontSize}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          // SCENE 1: PHRASE DECODE
+          if (t < T_PHRASE) {
+            sceneName = "phrase";
+            const u = t / T_PHRASE;
+            const sweepCol = (u * 1.45 - 0.15) * COLS;
+            let decodedCount = 0;
+
+            ctx.shadowColor = "rgba(255, 77, 109, 0.7)";
+            ctx.shadowBlur = 8;
+
+            for (let i = 0; i < introCells.length; i++) {
+              const cell = introCells[i];
+              const p = smooth(u * 2.6 - (cell.c / COLS) * 0.85 - cell.rand * 0.45);
+              if (p <= 0.02) continue;
+              if (p > 0.7) decodedCount++;
+              const flick = 0.82 + 0.18 * Math.sin(t * 11 + cell.rand * 40);
+              const sweep = Math.exp(-Math.pow((cell.c - sweepCol) / 6, 2));
+              const glow = Math.min(1, p * flick + 0.48 * sweep);
+              const gIdx = Math.min(GLYPHS.length - 1, Math.max(1, Math.floor(glow * (GLYPHS.length - 1))));
+              const ch = p > 0.75 ? GLYPHS[gIdx] : SCRAMBLE_CHARS[Math.floor((t * 18 + cell.rand * 90) % SCRAMBLE_CHARS.length)];
+              drawCell(cell.r, cell.c, ch, glow, sweep * 0.25, false);
+              activeGlyphs++;
+            }
+            ctx.shadowBlur = 0;
+
+            topTicker.classList.remove("finale-mode");
+            tickerLang.textContent = "Başlıyor";
+            tickerPhrase.textContent = "Beyza, seni çok seviyorum...";
+            wordsShown = decodedCount > introCells.length * 0.5 ? 4 : 0;
+            langsShown = decodedCount > introCells.length * 0.5 ? 1 : 0;
+          }
+
+          // SCENE 2: FORM ASCII ROSE
+          else if (t < T_PHRASE + T_FORM) {
+            sceneName = "form (gül)";
+            const u = (t - T_PHRASE) / T_FORM;
+            const bgReveal = smooth((u - 0.45) / 0.55);
+
+            if (bgReveal > 0.01) {
+              for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                  const idx = r * COLS + c;
+                  const fv = roseField[idx];
+                  if (fv <= 0) continue;
+                  const isStem = rosePart[idx] === 2;
+                  const lum = fv * bgReveal * (0.85 + 0.15 * beat);
+                  const ch = GLYPHS[Math.min(GLYPHS.length - 1, Math.max(1, Math.floor(lum * (GLYPHS.length - 1))))];
+                  drawCell(r, c, ch, lum * 0.88, 0, isStem);
+                  activeGlyphs++;
+                }
+              }
+            }
+
+            const lags = [0.15, 0.10, 0.05, 0.0];
+            for (let li = 0; li < lags.length; li++) {
+              const lag = lags[li];
+              const tailBoost = 1 - lag * 4.5;
+              for (let i = 0; i < formParticles.length; i++) {
+                const p = formParticles[i];
+                const e = smooth((u - lag - p.delay) / 0.55);
+                const dr = p.dr - p.sr;
+                const dc = p.dc - p.sc;
+                const norm = Math.hypot(dr, dc) + 1e-5;
+                const side = p.swirl * Math.sin(Math.PI * e);
+                const rr = Math.round(p.sr + dr * e + (dc / norm) * side * 0.5);
+                const cc = Math.round(p.sc + dc * e - (dr / norm) * side);
+                if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) {
+                  const lum = Math.min(1, tailBoost * (0.55 + 0.45 * p.extra));
+                  const ch = li === 3 ? "#" : (li === 2 ? "*" : ":");
+                  drawCell(rr, cc, ch, lum, li === 3 ? 0.15 : 0, p.part === 2 && e > 0.65);
+                  if (li === 3) activeGlyphs++;
+                }
+              }
+            }
+
+            topTicker.classList.remove("finale-mode");
+            tickerLang.textContent = "Gül Oluşuyor";
+            tickerPhrase.textContent = "120 dilde aşk hazırlanıyor...";
+            wordsShown = 4;
+            langsShown = 1;
+          }
+
+          // SCENE 3: 120 LANGUAGES ON THE ASCII ROSE
+          else if (t < T_PHRASE + T_FORM + T_LOVE) {
+            sceneName = "love (120 dil)";
+            const localT = t - (T_PHRASE + T_FORM);
+            const u = localT / T_LOVE;
+
+            const unlocked = Math.min(120, Math.max(1, Math.floor(u * 120) + 1));
+            langsShown = unlocked;
+            wordsShown = unlocked * 4;
+
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const idx = r * COLS + c;
+                const fv = roseField[idx];
+                if (fv <= 0) continue;
+                const isStem = rosePart[idx] === 2;
+                const wave = 0.5 + 0.5 * Math.sin(roseDist[idx] * 7.5 - t * 5.0);
+                const lum = Math.min(0.92, fv * (0.68 + 0.20 * beat + 0.14 * wave));
+                const gIdx = Math.min(GLYPHS.length - 1, Math.max(1, Math.floor(lum * (GLYPHS.length - 1))));
+                drawCell(r, c, GLYPHS[gIdx], lum * (isStem ? 0.88 : 0.78), 0, isStem);
+                activeGlyphs++;
+              }
+            }
+
+            const slotCount = roseSlots.length;
+            const activeLang = LANGUAGES[unlocked - 1];
+            topTicker.classList.remove("finale-mode");
+            tickerLang.textContent = `#${unlocked}/120 · ${activeLang[0]}`;
+            tickerPhrase.textContent = activeLang[1];
+
+            ctx.save();
+            ctx.shadowColor = "rgba(255, 117, 143, 0.85)";
+            ctx.shadowBlur = 7;
+
+            for (let s = 0; s < slotCount; s++) {
+              const slot = roseSlots[s];
+              let bestLangIdx = -1;
+              let bestStartU = 0;
+              for (let idx = s; idx < unlocked; idx += slotCount) {
+                bestLangIdx = idx;
+                bestStartU = idx / 120;
+              }
+              if (bestLangIdx === -1) continue;
+
+              const phrase = LANGUAGES[bestLangIdx][1];
+              const slotWidth = slot.right - slot.left + 1;
+              const trimmed = phrase.length > slotWidth ? phrase.slice(0, slotWidth) : phrase;
+              const ageSec = (u - bestStartU) * T_LOVE;
+              const typedLen = Math.min(trimmed.length, Math.max(1, Math.floor(ageSec * 28)));
+              const isNewest = (bestLangIdx === unlocked - 1);
+
+              const startCol = slot.left + Math.max(0, Math.floor((slotWidth - trimmed.length) / 2));
+              for (let k = 0; k < typedLen; k++) {
+                const cc = startCol + k;
+                const isHead = k === typedLen - 1 && typedLen < trimmed.length;
+                const ch = isHead ? "_" : trimmed[k];
+                const lum = isNewest ? 1.0 : (0.86 + 0.12 * beat);
+                drawCell(slot.r, cc, ch, lum, isNewest ? 0.25 : 0.12, false);
+              }
+            }
+            ctx.restore();
+
+            const centerPulse = 0.55 + 0.35 * beat;
+            ctx.save();
+            ctx.font = `800 ${Math.floor(CELL_H * 2.4)}px ui-monospace, Menlo, Consolas, monospace`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.shadowColor = "rgba(255, 77, 109, 0.95)";
+            ctx.shadowBlur = 22;
+            ctx.fillStyle = `rgba(255, 240, 245, ${centerPulse.toFixed(2)})`;
+            ctx.fillText("BEYZA", OFFSET_X + (COLS * CELL_W) / 2, OFFSET_Y + (ROWS * CELL_H) * 0.36);
+            ctx.restore();
+          }
+
+          // SCENE 4: CLEAN BIRTHDAY MESSAGE OVER ASCII ROSE (THEN TRANSITIONS TO 3D HEART)
+          else {
+            const localT = t - (T_PHRASE + T_FORM + T_LOVE);
+            const transU = Math.min(1, localT / T_TRANSFORM);
+            const fadeTo3D = localT > (T_TRANSFORM + T_BDAY_HOLD - 0.9)
+              ? 1 - smooth((localT - (T_TRANSFORM + T_BDAY_HOLD - 0.9)) / 0.9)
+              : 1;
+            sceneName = transU < 1 ? "transform" : "doğum günü";
+            langsShown = 120;
+            wordsShown = 480;
+
+            const shockRadius = transU * 2.2;
+
+            for (let r = 0; r < ROWS; r++) {
+              for (let c = 0; c < COLS; c++) {
+                const idx = r * COLS + c;
+                const fv = roseField[idx];
+                if (fv <= 0) continue;
+                const isStem = rosePart[idx] === 2;
+                const d = roseDist[idx];
+                const wave = 0.5 + 0.5 * Math.sin(d * 8.0 - t * 5.6);
+                const shock = transU < 1 ? Math.exp(-Math.pow((d - shockRadius) / 0.16, 2)) : 0;
+                const lum = Math.min(1, fv * (0.62 + 0.22 * beat + 0.14 * wave) + 0.55 * shock) * fadeTo3D;
+                const gIdx = Math.min(GLYPHS.length - 1, Math.max(1, Math.floor(lum * (GLYPHS.length - 1))));
+                drawCell(r, c, GLYPHS[gIdx], lum * (isStem ? 0.88 : 0.72), shock * 0.28, isStem);
+                activeGlyphs++;
+              }
+            }
+
+            if (transU < 0.58) {
+              const fadeOut = 1 - smooth(transU / 0.58);
+              const slotCount = roseSlots.length;
+              ctx.save();
+              ctx.shadowColor = "rgba(255, 117, 143, 0.75)";
+              ctx.shadowBlur = 6;
+              for (let s = 0; s < slotCount; s++) {
+                const slot = roseSlots[s];
+                const slotWidth = slot.right - slot.left + 1;
+                const lastLangIdx = Math.min(119, Math.floor((119 - s) / slotCount) * slotCount + s);
+                const oldPhrase = LANGUAGES[lastLangIdx >= 0 ? lastLangIdx : 0][1];
+                const trimmed = oldPhrase.length > slotWidth ? oldPhrase.slice(0, slotWidth) : oldPhrase;
+                const startCol = slot.left + Math.max(0, Math.floor((slotWidth - trimmed.length) / 2));
+
+                for (let k = 0; k < trimmed.length; k++) {
+                  if (fadeOut < ((k * 17 + s * 31) % 100) / 100) continue;
+                  const scramble = transU > 0.15;
+                  const ch = scramble
+                    ? SCRAMBLE_CHARS[Math.floor((t * 36 + k * 11 + s * 7) % SCRAMBLE_CHARS.length)]
+                    : trimmed[k];
+                  drawCell(slot.r, startCol + k, ch, fadeOut * 0.95, 0.18, false);
+                }
+              }
+              ctx.restore();
+            }
+
+            const heroReveal = smooth((transU - 0.24) / 0.68) * fadeTo3D;
+            if (heroReveal > 0.01) {
+              ctx.save();
+              const cx = OFFSET_X + (COLS * CELL_W) / 2;
+              const cy = OFFSET_Y + (ROWS * CELL_H) * 0.45;
+              const halo = ctx.createRadialGradient(cx, cy, 12, cx, cy, Math.min(W, H) * 0.40);
+              halo.addColorStop(0, `rgba(10, 2, 6, ${(0.76 * heroReveal).toFixed(2)})`);
+              halo.addColorStop(0.68, `rgba(10, 2, 6, ${(0.42 * heroReveal).toFixed(2)})`);
+              halo.addColorStop(1, "rgba(10, 2, 6, 0)");
+              ctx.fillStyle = halo;
+              ctx.fillRect(0, 0, W, H);
+
+              ctx.shadowColor = "rgba(255, 77, 109, 0.95)";
+              ctx.shadowBlur = 12 + 8 * beat;
+
+              const sweepCol = ((t * 0.55) % 1.6 - 0.3) * COLS;
+              for (let i = 0; i < finaleCells.length; i++) {
+                const cell = finaleCells[i];
+                const p = smooth(heroReveal * 1.9 - cell.rand * 0.72);
+                if (p <= 0.02) continue;
+                const sweep = Math.exp(-Math.pow((cell.c - sweepCol) / 7, 2));
+                if (cell.isEmoji) {
+                  const emojiLum = Math.min(1, (0.78 + 0.22 * beat) * p + 0.30 * sweep) * fadeTo3D;
+                  const ch = p > 0.7 ? (beat > 0.45 ? "@" : "#") : SCRAMBLE_CHARS[Math.floor((t * 24 + cell.rand * 80) % SCRAMBLE_CHARS.length)];
+                  ctx.shadowColor = "rgba(255, 45, 95, 1)";
+                  ctx.shadowBlur = 16 + 10 * beat;
+                  drawCell(cell.r, cell.c, ch, emojiLum, 0.08 + 0.22 * beat, false);
+                } else {
+                  const lum = Math.min(1, (0.88 + 0.12 * beat) * p + 0.35 * sweep) * fadeTo3D;
+                  const ch = p > 0.72 ? (sweep > 0.4 ? "@" : "#") : SCRAMBLE_CHARS[Math.floor((t * 24 + cell.rand * 80) % SCRAMBLE_CHARS.length)];
+                  drawCell(cell.r, cell.c, ch, lum, 0.35 + sweep * 0.25, false);
+                }
+                activeGlyphs++;
+              }
+              ctx.restore();
+            }
+
+            if (heroReveal > 0.5) {
+              ctx.save();
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              for (let i = 0; i < sparkles.length; i++) {
+                const sp = sparkles[i];
+                sp.y -= sp.vy * dt;
+                sp.x += Math.sin(t * 1.6 + sp.phase) * 0.35 + sp.vx * dt * 0.3;
+                if (sp.y < -20) {
+                  sp.y = H + 20;
+                  sp.x = Math.random() * W;
+                }
+                const a = (0.28 + 0.45 * (0.5 + 0.5 * Math.sin(t * 3 + sp.phase))) * heroReveal;
+                ctx.font = `${Math.round(sp.size)}px ui-monospace, monospace`;
+                ctx.fillStyle = `rgba(255, 179, 193, ${a.toFixed(2)})`;
+                ctx.fillText(sp.char, sp.x, sp.y);
+              }
+              ctx.restore();
+            }
+
+            topTicker.classList.add("finale-mode");
+            tickerLang.textContent = "♥ 120 Dilde Aşk";
+            tickerPhrase.textContent = "Doğum günün kutlu olsun birtanem ♥";
+          }
+        }
+
+        hudWords.textContent = wordsShown.toLocaleString("tr-TR");
+        hudLangs.textContent = `${langsShown}/120`;
+        hudGlyphs.textContent = activeGlyphs.toLocaleString("tr-TR");
+        hudScene.textContent = sceneName;
+
+        const pct = Math.min(100, (t / TOTAL_TIMELINE) * 100);
+        timelineFill.style.width = pct.toFixed(2) + "%";
+      }
+
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (playing) {
+          elapsed += dt;
+        }
+        render(elapsed, playing ? dt : 0);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // =========================================================================
+      // 9. INTERACTIVE 3D TOUCH & MOUSE CONTROLS (ROTATE + ZOOM INSIDE + TAP)
+      // =========================================================================
+      let dragging = false;
+      let dragMoved = false;
+      let lastX = 0, lastY = 0;
+      let pinchStartDist = 0;
+      let pinchStartCamZ = 3.05;
+
+      function hitTestPhrase(clientX, clientY) {
+        // Search front-to-back (end of array has highest rz)
+        for (let i = projectedHits.length - 1; i >= 0; i--) {
+          const h = projectedHits[i];
+          if (clientX >= h.x1 && clientX <= h.x2 && clientY >= h.y1 && clientY <= h.y2) {
+            return h.idx;
+          }
+        }
+        return -1;
+      }
+
+      function clampCamZ(z) {
+        return Math.max(0.45, Math.min(5.0, z));
+      }
+
+      canvas.addEventListener("mousedown", (e) => {
+        if (elapsed < T_3D_START) return;
+        dragging = true;
+        dragMoved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        velYaw = 0;
+        velPitch = 0;
+        canvas.classList.add("dragging");
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (elapsed < T_3D_START) return;
+        if (dragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.hypot(dx, dy) > 3) {
+            dragMoved = true;
+            userTookControl = true;
+          }
+          lastX = e.clientX;
+          lastY = e.clientY;
+          camYaw += dx * 0.0075;
+          camPitch = Math.max(-1.25, Math.min(1.25, camPitch + dy * 0.0065));
+          velYaw = dx * 0.35;
+          velPitch = dy * 0.25;
+        } else {
+          hoveredLangIdx = hitTestPhrase(e.clientX, e.clientY);
+        }
+      });
+
+      window.addEventListener("mouseup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        canvas.classList.remove("dragging");
+        if (!dragMoved && elapsed >= T_3D_START) {
+          const hit = hitTestPhrase(e.clientX, e.clientY);
+          selectedLangIdx = hit === selectedLangIdx ? -1 : hit;
+        }
+      });
+
+      canvas.addEventListener("wheel", (e) => {
+        if (elapsed < T_3D_START) return;
+        e.preventDefault();
+        userTookControl = true;
+        camZ = clampCamZ(camZ + e.deltaY * 0.0022);
+      }, { passive: false });
+
+      // Touch drag + 2-finger pinch-to-zoom (mobile friendly!)
+      canvas.addEventListener("touchstart", (e) => {
+        if (elapsed < T_3D_START) return;
+        if (e.touches.length === 1) {
+          dragging = true;
+          dragMoved = false;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          velYaw = 0;
+          velPitch = 0;
+        } else if (e.touches.length === 2) {
+          dragging = false;
+          userTookControl = true;
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStartCamZ = camZ;
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (elapsed < T_3D_START) return;
+        if (e.touches.length === 1 && dragging) {
+          e.preventDefault();
+          const dx = e.touches[0].clientX - lastX;
+          const dy = e.touches[0].clientY - lastY;
+          if (Math.hypot(dx, dy) > 3) {
+            dragMoved = true;
+            userTookControl = true;
+          }
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+          camYaw += dx * 0.009;
+          camPitch = Math.max(-1.25, Math.min(1.25, camPitch + dy * 0.008));
+          velYaw = dx * 0.32;
+          velPitch = dy * 0.24;
+        } else if (e.touches.length === 2 && pinchStartDist > 10) {
+          e.preventDefault();
+          const curDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const ratio = pinchStartDist / Math.max(10, curDist);
+          camZ = clampCamZ(pinchStartCamZ * ratio);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", (e) => {
+        if (elapsed < T_3D_START) return;
+        if (dragging && !dragMoved && e.changedTouches.length === 1) {
+          const touch = e.changedTouches[0];
+          const hit = hitTestPhrase(touch.clientX, touch.clientY);
+          selectedLangIdx = hit === selectedLangIdx ? -1 : hit;
+        }
+        dragging = false;
+        pinchStartDist = 0;
+      });
+
+      btnZoomIn.addEventListener("click", () => {
+        userTookControl = true;
+        camZ = clampCamZ(camZ - 0.45);
+      });
+
+      btnZoomOut.addEventListener("click", () => {
+        userTookControl = true;
+        camZ = clampCamZ(camZ + 0.45);
+      });
+
+      btnResetView.addEventListener("click", () => {
+        userTookControl = true;
+        camYaw = 0;
+        camPitch = 0;
+        camZ = 3.05;
+        velYaw = 0;
+        velPitch = 0;
+        selectedLangIdx = -1;
+      });
+
+      // =========================================================================
+      // 10. UI BUTTONS & 120 LANGUAGES MODAL
+      // =========================================================================
+      function reset3DState() {
+        camYaw = 0;
+        camPitch = 0;
+        camZ = 3.05;
+        velYaw = 0;
+        velPitch = 0;
+        userTookControl = false;
+        selectedLangIdx = -1;
+        hoveredLangIdx = -1;
+      }
+
+      function updatePlayButton() {
+        btnPlayPause.textContent = playing ? "⏸ Duraklat" : "▶ Devam Et";
+      }
+
+      btnPlayPause.addEventListener("click", () => {
+        playing = !playing;
+        updatePlayButton();
+      });
+
+      btnReplay.addEventListener("click", () => {
+        elapsed = 0;
+        reset3DState();
+        playing = true;
+        updatePlayButton();
+      });
+
+      btnFinale.addEventListener("click", () => {
+        elapsed = T_PHRASE + T_FORM + T_LOVE + 0.05;
+        reset3DState();
+        playing = true;
+        updatePlayButton();
+      });
+
+      btn3D.addEventListener("click", () => {
+        elapsed = T_3D_START + 0.02;
+        reset3DState();
+        playing = true;
+        updatePlayButton();
+      });
+
+      btnSound.addEventListener("click", toggleSound);
+
+      timelineWrap.addEventListener("click", (e) => {
+        const rect = timelineWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        elapsed = ratio * TOTAL_TIMELINE;
+        if (elapsed < T_3D_START) reset3DState();
+        playing = true;
+        updatePlayButton();
+      });
+
+      function populateLangList(filter) {
+        const q = (filter || "").trim().toLowerCase();
+        langList.innerHTML = "";
+        let count = 0;
+        LANGUAGES.forEach(([lang, phrase], idx) => {
+          if (q && !lang.toLowerCase().includes(q) && !phrase.toLowerCase().includes(q)) return;
+          count++;
+          const div = document.createElement("div");
+          div.className = "lang-item";
+          div.innerHTML = `<div class="lang-item-head"><span>${lang}</span><span>#${idx + 1}</span></div><div class="lang-item-text">${phrase}</div>`;
+          langList.appendChild(div);
+        });
+        langCountInfo.textContent = `${count} / 120 dil gösteriliyor`;
+      }
+
+      btnList.addEventListener("click", () => {
+        populateLangList(langSearch.value);
+        langModal.classList.add("open");
+      });
+
+      btnCloseModal.addEventListener("click", () => {
+        langModal.classList.remove("open");
+      });
+
+      langModal.addEventListener("click", (e) => {
+        if (e.target === langModal) langModal.classList.remove("open");
+      });
+
+      langSearch.addEventListener("input", () => {
+        populateLangList(langSearch.value);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (langModal.classList.contains("open")) {
+          if (e.key === "Escape") langModal.classList.remove("open");
+          return;
+        }
+        if (e.code === "Space") {
+          e.preventDefault();
+          playing = !playing;
+          updatePlayButton();
+        } else if (e.key === "r" || e.key === "R") {
+          elapsed = 0;
+          reset3DState();
+          playing = true;
+          updatePlayButton();
+        } else if (e.key === "f" || e.key === "F") {
+          elapsed = T_PHRASE + T_FORM + T_LOVE + 0.05;
+          reset3DState();
+          playing = true;
+          updatePlayButton();
+        } else if (e.key === "3") {
+          elapsed = T_3D_START + 0.02;
+          reset3DState();
+          playing = true;
+          updatePlayButton();
+        }
+      });
+
+      window.addEventListener("resize", rebuildGrid);
+      window.addEventListener("orientationchange", () => setTimeout(rebuildGrid, 120));
+
+      function init() {
+        buildHeart3D();
+        rebuildGrid();
+        populateLangList("");
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
